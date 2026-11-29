@@ -10,26 +10,21 @@ popsim_vpasam = function(Res,n=5,seed=1){
     Res$input$bias.correct.sd <- FALSE
     Res0 <- Res
     dat.list <- list()
-    pred.index <- Res$pred.index
-    catch.sim <- sam_catch_simulation_inputs(Res)
-    pred.caa <- catch.sim$mean
-    sigma.index = Res$sigma
-    if(length(sigma.index)==1) {
-      sigma.index <- rep(sigma.index, nrow(Res$input$dat$index))
-    }
-    sigma.caa <- catch.sim$sd
+    sim_inputs <- sam_observation_simulation_inputs(Res)
+    log_index <- sim_inputs$log_index
+    log_caa <- sim_inputs$log_caa
     for (j in 1:n) {
       sim.dat <- Res$input$dat
-      for (i in 1:nrow(pred.index)) {
-        sim.index <- exp(rnorm(ncol(pred.index),as.numeric(log(pred.index[i,])),sigma.index[i]))
+      for (i in seq_len(nrow(log_index))) {
+        sim.index <- exp(rnorm(ncol(log_index), log_index[i, ], sim_inputs$sigma_index[i]))
         sim.dat$index[i,!is.na(sim.dat$index[i,])] <- sim.index[!is.na(sim.dat$index[i,])]
       }
-      for (i in 1:nrow(pred.caa)) {
-        present <- catch.sim$present[i, ]
+      for (i in seq_len(nrow(log_caa))) {
+        present <- sim_inputs$catch_present[i, ]
         sim.dat$caa[i,present] <- exp(rnorm(sum(present),
-          log(pred.caa[i,present]),sigma.caa[i,present]))
+          log_caa[i, present], sim_inputs$sigma_caa[i, present]))
       }
-      if (Res$input$last.catch.zero) sim.dat$caa[,ncol(pred.caa)] <- 0
+      if (Res$input$last.catch.zero) sim.dat$caa[, ncol(log_caa)] <- 0
       dat.list[[j]] <- sim.dat
     }
   }

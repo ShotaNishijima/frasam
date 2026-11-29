@@ -90,4 +90,18 @@ test_that("parametric catch bootstrap uses the aggregate mean and sigma in rnorm
   expect_equal(as.numeric(calls[[3]]$mean), log(c(20, 24)))
   expect_equal(as.numeric(calls[[3]]$sd), c(0.3, 0.3))
   expect_equal(result[2, 1], exp(log(20) + 0.3))
+
+  res$input$change_plusgroup <- TRUE
+  res$data$obs_bias_corr <- c(caa = 1, index = 1)
+  calls <- list()
+  result <- boot(res, n = 1, method = "p")[[1]]$dat
+  catch_sd <- c(aggregate.sd, 0.3)
+  expect_equal(calls[[1]]$mean, rep(-0.1^2 / 2, 2))
+  expect_equal(as.numeric(calls[[3]]$mean), log(c(50, 24)) - catch_sd^2 / 2)
+  expect_equal(as.numeric(result$caa[2, ]), c(50, 24) * exp(catch_sd - catch_sd^2 / 2))
+
+  environment(boot)$sample.int <- function(n, replace) rev(seq_len(n))
+  result <- boot(res, n = 1, method = "n")[[1]]$dat
+  expect_equal(as.numeric(result$caa[2, ]), c(50, 24) * exp((rev(catch_sd)^2 - catch_sd^2) / 2))
+  expect_equal(as.numeric(result$index), c(1, 1))
 })

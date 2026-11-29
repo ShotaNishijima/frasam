@@ -78,7 +78,8 @@ sam(
   ignore.parm.uncertainty = FALSE,
   change_plusgroup = FALSE,
   remove.abund = NULL,
-  fix_zero_f = NULL
+  fix_zero_f = NULL,
+  obs_bias_corr = c(caa = 0, index = 0)
 )
 }
 \arguments{
@@ -223,6 +224,15 @@ sam(
 \item{change_plusgroup}{プラスグループが途中で変わるか}
 
 \item{fix_zero_f}{年齢 x 年の0/1行列。1のセルは対応する年齢・年の実効Fを0にする。}
+
+\item{obs_bias_corr}{観測誤差のバイアス補正を指定する長さ2のベクトル。
+第1要素は年齢別漁獲尾数（\code{caa}）、第2要素は資源量指数（\code{index}）に対応する。
+名前付きの場合は\code{caa}と\code{index}を一つずつ指定する（順不同）。
+\code{0}（\code{FALSE}）は補正なし、\code{1}（\code{TRUE}）は補正あり。
+引数を省略すると\code{tmbdata}に保存された設定を使い、保存値がなければ
+\code{c(caa = 0, index = 0)}を使う。
+補正ありの場合、元のスケールでの観測値の期待値がモデル予測値に一致するよう、
+対数スケールの観測モデルの平均から観測誤差分散の半分を引く。}
 
 \item{varNfix}{??}
 }

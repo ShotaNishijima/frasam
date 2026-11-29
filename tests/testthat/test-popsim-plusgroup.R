@@ -59,4 +59,15 @@ test_that("SAM population simulations use aggregate catch errors and preserve NA
   # Real random draws remain reproducible with the supplied seed.
   expect_identical(popsim_vpasam(res, n = 2, seed = 123),
                    popsim_vpasam(res, n = 2, seed = 123))
+
+  res$input$change_plusgroup <- TRUE
+  res$input$obs_bias_corr <- c(caa = 1, index = 1)
+  calls <- list()
+  result <- simulate(res, n = 1, seed = NULL)[[1]]
+  catch_sd <- c(aggregate.sd, 0.3)
+  expect_equal(calls[[1]]$mean, rep(-0.1^2 / 2, 2))
+  expect_equal(as.numeric(calls[[3]]$mean), log(c(50, 24)) - catch_sd^2 / 2)
+  expect_equal(as.numeric(result$caa[2, ]), c(50, 24) * exp(catch_sd - catch_sd^2 / 2))
+  expect_equal(result$index[1, 1], exp(0.1 - 0.1^2 / 2))
+  expect_true(is.na(result$index[1, 2]))
 })

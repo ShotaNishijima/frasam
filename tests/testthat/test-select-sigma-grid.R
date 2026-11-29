@@ -1,11 +1,8 @@
-library(testthat)
-library(dplyr)
-library(tibble)
-
 # Isolate candidate fitting while using the real convergence diagnostics.
-sigma_grid_env <- new.env(parent = globalenv())
-sys.source(testthat::test_path("..", "..", "R", "model_selection.R"), sigma_grid_env)
-sys.source(testthat::test_path("..", "..", "R", "check_fit_sam.R"), sigma_grid_env)
+sigma_grid_env <- new.env(parent = asNamespace("frasam"))
+sigma_grid_env$select_sigma_grid <- frasam::select_sigma_grid
+environment(sigma_grid_env$select_sigma_grid) <- sigma_grid_env
+
 grid_fit <- function(aic, gradient = 0, convergence = 0L) {
   structure(list(aic = aic, input = list(),
     opt = list(convergence = convergence, par = c(x = 1)),

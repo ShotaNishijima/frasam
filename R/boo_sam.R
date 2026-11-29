@@ -19,43 +19,44 @@ boo_sam <- function(Res,n=100,seed=1,est=TRUE,method="p",use_p0=TRUE){
 
   if (isTRUE(est)) {
     boot.list <- list()
-    pred.index <- Res$pred.index
-    catch.sim <- sam_catch_simulation_inputs(Res)
-    pred.caa <- catch.sim$mean
-    sigma.index <- Res$sigma
-    sigma.caa <- catch.sim$sd
-    catch.present <- catch.sim$present
-    resid.index <- log(as.matrix(Res$input$dat$index))-log(as.matrix(Res$pred.index))
-    resid.caa <- log(as.matrix(Res$input$dat$caa))-log(as.matrix(pred.caa))
-    if (Res$input$last.catch.zero) resid.caa <- resid.caa[, -ncol(resid.caa), drop = FALSE]
+    sim_inputs <- sam_observation_simulation_inputs(Res)
+    log_index <- sim_inputs$log_index
+    log_caa <- sim_inputs$log_caa
+    if (method == "n") {
+      resid.index <- log(as.matrix(Res$input$dat$index)) - log_index
+      resid.caa <- log(as.matrix(Res$input$dat$caa)) - log_caa
+      if (Res$input$last.catch.zero) resid.caa <- resid.caa[, -ncol(resid.caa), drop = FALSE]
+    }
     for (j in 1:n) {
       sim.dat <- Res$input$dat
       for(k in 1:100) {
         if (method == "p") { # parametric bootstrap
-          for (i in 1:nrow(pred.index)) {
-            sim.index <- exp(rnorm(ncol(pred.index),as.numeric(log(pred.index[i,])),sigma.index[i]))
+          for (i in seq_len(nrow(log_index))) {
+            sim.index <- exp(rnorm(ncol(log_index), log_index[i, ], sim_inputs$sigma_index[i]))
             sim.dat$index[i,!is.na(sim.dat$index[i,])] <- sim.index[!is.na(sim.dat$index[i,])]
           }
-          for (i in 1:nrow(pred.caa)) {
-            present <- catch.present[i, ]
+          for (i in seq_len(nrow(log_caa))) {
+            present <- sim_inputs$catch_present[i, ]
             sim.dat$caa[i,present] <- exp(rnorm(sum(present),
-              log(pred.caa[i,present]),sigma.caa[i,present]))
+              log_caa[i, present], sim_inputs$sigma_caa[i, present]))
           }
-          if (Res$input$last.catch.zero) sim.dat$caa[,ncol(pred.caa)] <- 0
+          if (Res$input$last.catch.zero) sim.dat$caa[, ncol(log_caa)] <- 0
         }
 
         if (method == "n") { #non-parametric bootstrap
-          for (i in 1:nrow(resid.index)) {
-            sim.dat$index[i,!is.na(sim.dat$index[i,])] <- exp(
-              log(pred.index[i,!is.na(resid.index[i,])])
-              + as.numeric(sample(resid.index[i,!is.na(resid.index[i,])], replace=TRUE))
-            )
+          for (i in seq_len(nrow(resid.index))) {
+            present <- which(!is.na(resid.index[i, ]))
+            if (length(present)) {
+              residuals <- resid.index[i, present]
+              sim.dat$index[i, present] <- exp(log_index[i, present] +
+                residuals[sample.int(length(residuals), replace = TRUE)])
+            }
           }
-          for (i in 1:nrow(resid.caa)) {
+          for (i in seq_len(nrow(resid.caa))) {
             present <- which(!is.na(resid.caa[i, ]))
             if (length(present)) {
               residuals <- resid.caa[i,present]
-              sim.dat$caa[i,present] <- exp(log(pred.caa[i,present]) +
+              sim.dat$caa[i,present] <- exp(log_caa[i, present] +
                 residuals[sample.int(length(residuals), replace=TRUE)])
             }
           }
@@ -101,9 +102,8 @@ boo_sam <- function(Res,n=100,seed=1,est=TRUE,method="p",use_p0=TRUE){
   }
 }
 
-# Catch observation groups and their log-scale errors must match the SAM
-# likelihood in both bootstrap and population-simulation data.
-sam_catch_simulation_inputs <- function(Res) {
+# Use the SAM observation model's log-scale centers and errors in both simulations.
+sam_observation_simulation_inputs <- function(Res) {
   pred.caa <- as.matrix(Res$caa)
   sigma.caa <- matrix(Res$sigma.logC, nrow(pred.caa), ncol(pred.caa))
   if (isTRUE(Res$input$change_plusgroup)) {
@@ -119,6 +119,25 @@ sam_catch_simulation_inputs <- function(Res) {
       }
     }
   }
-  list(mean = pred.caa, sd = sigma.caa,
-       present = !is.na(Res$input$dat$caa))
+  log_caa <- log(pred.caa)
+  log_index <- log(as.matrix(Res$pred.index))
+  sigma_index <- Res$sigma
+  if (length(sigma_index) == 1L) {
+    sigma_index <- rep(sigma_index, nrow(log_index))
+  }
+
+  bias_corr <- if (is.null(Res$data[["obs_bias_corr"]])) {
+    resolve_obs_bias_corr(Res$input)
+  } else {
+    resolve_obs_bias_corr(Res$data)
+  }
+  if (bias_corr[["caa"]] == 1L) {
+    log_caa <- log_caa - sigma.caa^2 / 2
+  }
+  if (bias_corr[["index"]] == 1L && length(log_index)) {
+    log_index <- sweep(log_index, 1L, sigma_index^2 / 2, "-")
+  }
+
+  list(log_caa = log_caa, log_index = log_index, sigma_caa = sigma.caa,
+       sigma_index = sigma_index, catch_present = !is.na(Res$input$dat$caa))
 }

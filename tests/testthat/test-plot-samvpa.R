@@ -1,5 +1,5 @@
 test_that("VPA without sdreport can be plotted without confidence intervals", {
-  load(testthat::test_path("..", "..", "data", "res_vpa.rda"))
+  data("res_vpa", package = "frasam", envir = environment())
   res_vpa$rep <- NULL
 
   plot <- plot_samvpa(res_vpa, CI = 0, scenario_name = "VPA",
@@ -14,7 +14,7 @@ test_that("VPA without sdreport can be plotted without confidence intervals", {
 })
 
 test_that("SAM confidence intervals remain available", {
-  load(testthat::test_path("..", "..", "data", "res_bh.rda"))
+  data("res_bh", package = "frasam", envir = environment())
   plot <- plot_samvpa(res_bh, CI = 0.95)
   expect_true(all(c("CV", "lower", "upper") %in% names(plot$data)))
   expect_no_error(ggplot2::ggplot_build(plot))

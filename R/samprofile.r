@@ -13,6 +13,7 @@
 samprofile <- function(samres,param_name,which_param=1,param_range=NULL,length=50) {
 
   data = samres$data
+  data$obs_bias_corr <- resolve_obs_bias_corr(data)
   init = samres$par_list
   # init = samres$opt$par
   map = samres$map
@@ -89,6 +90,7 @@ samprofile <- function(samres,param_name,which_param=1,param_range=NULL,length=5
 
 est_fixed <- function(tmbdata,par_init,map,random="U",cpp.file.name="sam2",silent=TRUE,...) {
 
+  tmbdata$obs_bias_corr <- resolve_obs_bias_corr(tmbdata)
   obj_tmp = TMB::MakeADFun(tmbdata,par_init,map=map,random=random,DLL=cpp.file.name,silent=silent,...)
   obj_tmp$fn(obj_tmp$par)
   nlminb.control = list(eval.max = 1e4,

@@ -211,6 +211,7 @@ Type objective_function<Type>::operator() ()
   DATA_VECTOR(logobs);
   DATA_VECTOR_INDICATOR(keep, logobs);
   DATA_IMATRIX(fix_zero_f);
+  DATA_IVECTOR(obs_bias_corr);
 
   array<Type> logF(nlogF,U.cols()); // logF (6 x 50 matrix)
   array<Type> logN(nlogN,U.cols()); // logN (7 x 50 matrix)
@@ -648,6 +649,14 @@ Type objective_function<Type>::operator() ()
         var=var/(sum(predcaa)*sum(predcaa));
       }
     }
+    if(ft==0) {
+      predObs -= obs_bias_corr(0)*Type(0.5)*var;
+      // caaのbias補正する場合 (obs_bias_corr(0)=1)で、pred_obsが平均値なので、平均値→中央値に補正
+    } else {
+      predObs -= obs_bias_corr(1)*Type(0.5)*var;
+      // caaのbias補正する場合 (obs_bias_corr(0)=1)で、pred_obsが平均値なので、平均値→中央値に補正
+    }
+
     ans_obs(i) -= keep(i)*dnorm(logobs(i),predObs,sqrt(var),true);
 
     pred_log(i) = predObs;

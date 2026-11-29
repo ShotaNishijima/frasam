@@ -9,3 +9,7 @@ caa_plot(samres, scales = c("free", "free_x"), base_size = 16)
 \description{
 Catch at ageの当てはまりについてプロットする関数
 }
+\details{
+残差は、対数スケールの観測漁獲尾数から観測尤度で使う対数平均を引いて計算する。
+プラスグループの年齢範囲は各観測年の尤度で使う範囲に従う。
+}

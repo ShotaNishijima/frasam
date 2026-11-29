@@ -515,22 +515,23 @@ retro_plot = function(res,retro_res,start_year=NULL,scale=1000, forecast=FALSE,
 
 #' Indexの当てはまりについてプロットする関数
 #'
+#' @details SAMの残差は、対数観測値から観測尤度で使う対数平均を引いて計算する。
+#' VPAの残差は、観測値を\code{pred.index}で割った値の対数とする。
+#'
 #' @export
 
 index_plot = function(samvpa_list,model_name=NULL, fleet_no = NULL,
                       scales=c("free","free_x","free"),base_size=16) {
-  if (class(samvpa_list)[1] == "list") {
-    nmodel = length(samvpa_list)
-    dat_index = samvpa_list[[1]]$input$dat$index
-    for(i in 1:(nmodel-1)) {
-      dat_index2 = samvpa_list[[i+1]]$input$dat$index
-      if (sum(dat_index2-dat_index,na.rm=T)!=0) stop("The models using different datasets can not be compared!")
+  if (class(samvpa_list)[1L] != "list") {
+    samvpa_list <- list(samvpa_list)
+  }
+  nmodel <- length(samvpa_list)
+  dat_index <- samvpa_list[[1L]]$input$dat$index
+  for (i in seq_len(nmodel)[-1L]) {
+    dat_index2 <- samvpa_list[[i]]$input$dat$index
+    if (sum(dat_index2 - dat_index, na.rm = TRUE) != 0) {
+      stop("The models using different datasets can not be compared!")
     }
-  }else{
-    nmodel = 1
-    dat = samvpa_list$input$dat
-    samvpa_list[[1]] <- samvpa_list
-    dat_index = samvpa_list[[1]]$input$dat$index
   }
   if(is.null(model_name)) model_name = as.character(1:nmodel)
   index_obs = as_tibble(dat_index) %>%
@@ -549,9 +550,13 @@ index_plot = function(samvpa_list,model_name=NULL, fleet_no = NULL,
   index_pred = index_obs %>%
     pivot_longer(cols=all_of(model_name),names_to = "Model",values_to="pred") %>%
     na.omit() %>%
-    mutate(resid = log(obs/pred)) %>%
     mutate(Year = as.numeric(Year)) %>%
     mutate(Fleet = str_c("Fleet ",as.character(fleet_no[id])))
+
+  index_resid <- map_dfr(seq_len(nmodel), function(i) {
+    index_plot_residuals(samvpa_list[[i]], filter(index_pred, Model == model_name[i])) %>%
+      mutate(Model = model_name[i], Fleet = str_c("Fleet ", as.character(fleet_no[id])))
+  })
 
   index_obs = na.omit(index_obs) %>%
     mutate(Year = as.numeric(Year)) %>%
@@ -566,7 +571,7 @@ index_plot = function(samvpa_list,model_name=NULL, fleet_no = NULL,
     ylab("Index value")+ylim(0,NA)
   # g_index
 
-  g_resid = ggplot(data=index_pred,aes(x=Year,y=resid)) +
+  g_resid = ggplot(data=index_resid,aes(x=Year,y=resid)) +
     # geom_point(data=index_obs,aes(y=obs),size=1.5) +
     geom_point(aes(colour=Model,shape=Model),size=1.5)+
     facet_wrap(vars(Fleet),nrow=2,scales=scales[2])+
@@ -611,6 +616,9 @@ index_plot = function(samvpa_list,model_name=NULL, fleet_no = NULL,
 
 #' Indexの当てはまりについてプロットする関数
 #'
+#' @details SAMの残差は、対数観測値から観測尤度で使う対数平均を引いて計算する。
+#' VPAの残差は、観測値を\code{pred.index}で割った値の対数とする。
+#'
 #' @export
 
 index_plot2 = function(samres, index_name = NULL,nrow=2,
@@ -631,10 +639,12 @@ index_plot2 = function(samres, index_name = NULL,nrow=2,
   index_pred = index_obs %>%
     # pivot_longer(cols=all_of(model_name),names_to = "Model",values_to="pred") %>%
     na.omit() %>%
-    mutate(resid = log(obs/pred)) %>%
     mutate(Year = as.numeric(Year)) %>%
     mutate(Fleet = index_name[id]) %>%
     mutate(Fleet = factor(Fleet,levels=index_name))
+
+  index_resid <- index_plot_residuals(samres, index_pred) %>%
+    mutate(Fleet = factor(index_name[id], levels = index_name))
 
   index_obs = na.omit(index_obs) %>%
     mutate(Year = as.numeric(Year)) %>%
@@ -650,7 +660,7 @@ index_plot2 = function(samres, index_name = NULL,nrow=2,
     ylab("Index value")+ylim(0,NA)
   # g_index
 
-  g_resid = ggplot(data=index_pred,aes(x=Year,y=resid)) +
+  g_resid = ggplot(data=index_resid,aes(x=Year,y=resid)) +
     # geom_point(data=index_obs,aes(y=obs),size=1.5) +
     geom_point(size=1.5)+
     facet_wrap(vars(Fleet),nrow=nrow,scales=scales[2])+
@@ -693,7 +703,43 @@ index_plot2 = function(samres, index_name = NULL,nrow=2,
 }
 
 
+index_plot_residuals <- function(res, index_pred) {
+  if (inherits(res, "sam")) {
+    pred_log <- res[["pred_log"]]
+    if (is.null(pred_log) && is.function(res$obj$report)) {
+      pred_log <- tryCatch(res$obj$report()[["pred_log"]], error = function(e) NULL)
+    }
+    if (!is.null(pred_log)) {
+      obs <- as.data.frame(res$data$obs)
+      logobs <- res$data$logobs
+      if (length(logobs) != nrow(obs) || length(pred_log) != nrow(obs)) {
+        stop("'pred_log' and 'logobs' must match the rows of 'res$data$obs'.", call. = FALSE)
+      }
+      resid <- logobs - pred_log
+      keep <- which(obs$fleet > 1L & is.finite(resid))
+      return(data.frame(id = obs$fleet[keep] - 1L, Year = obs$year[keep], resid = resid[keep]))
+    }
+
+    bias_corr <- if (is.null(res$data[["obs_bias_corr"]])) {
+      resolve_obs_bias_corr(res$input)
+    } else {
+      resolve_obs_bias_corr(res$data)
+    }
+    if (bias_corr[["index"]] == 1L) {
+      stop("'pred_log' is unavailable. Refit with sam() to plot bias-corrected index residuals.",
+           call. = FALSE)
+    }
+  }
+
+  data.frame(id = index_pred$id, Year = index_pred$Year,
+             resid = log(index_pred$obs / index_pred$pred))
+}
+
+
 #' Catch at ageの当てはまりについてプロットする関数
+#'
+#' @details 残差は、対数スケールの観測漁獲尾数から観測尤度で使う対数平均を引いて計算する。
+#' プラスグループの年齢範囲は各観測年の尤度で使う範囲に従う。
 #'
 #' @export
 
@@ -710,11 +756,47 @@ caa_plot = function(samres,
     pivot_longer(cols=-Age,names_to="Year",values_to="pred") %>%
     mutate(Year = as.numeric(Year))
 
-  maxage = caa_obs$Age %>% max
+  oldest_age <- max(caa_obs$Age)
 
-  caa_dat = full_join(caa_obs,caa_pred) %>%
-    mutate(resid = log(obs/pred)) %>%
-    mutate(Age = if_else(Age==maxage,str_c("Age ",Age,"+"),str_c("Age ",Age)))
+  if(isTRUE(samres$input$plus.group)) {
+    caa_dat = full_join(caa_obs,caa_pred) %>%
+      mutate(Age = if_else(Age==oldest_age,str_c("Age ",Age,"+"),str_c("Age ",Age)))
+  } else {
+    caa_dat = full_join(caa_obs,caa_pred) %>%
+      mutate(Age = str_c("Age ",Age))
+  }
+
+  pred_log <- samres[["pred_log"]]
+  if (is.null(pred_log) && is.function(samres$obj$report)) {
+    pred_log <- tryCatch(samres$obj$report()[["pred_log"]], error = function(e) NULL)
+  }
+
+  if (is.null(pred_log)) {
+    bias_corr <- if (is.null(samres$data[["obs_bias_corr"]])) {
+      resolve_obs_bias_corr(samres$input)
+    } else {
+      resolve_obs_bias_corr(samres$data)
+    }
+    if (bias_corr[["caa"]] == 1L) {
+      stop("'pred_log' is unavailable. Refit with sam() to plot bias-corrected catch residuals.",
+           call. = FALSE)
+    }
+    caa_resid <- transform(caa_dat, resid = log(obs/pred))
+  } else {
+    obs <- as.data.frame(samres$data$obs)
+    logobs <- samres$data$logobs
+    if (length(logobs) != nrow(obs) || length(pred_log) != nrow(obs)) {
+      stop("'pred_log' and 'logobs' must match the rows of 'samres$data$obs'.", call. = FALSE)
+    }
+    resid <- logobs - pred_log
+    keep <- which(obs$fleet == 1L & is.finite(resid))
+    age <- obs$age[keep] + samres$input$rec.age
+    plusgroup <- obs$maxage[keep] > obs$age[keep] |
+      (isTRUE(samres$input$plus.group) & age == oldest_age)
+    caa_resid <- data.frame(Year = obs$year[keep],
+                            Age = sprintf("Age %s%s", age, ifelse(plusgroup, "+", "")),
+                            resid = resid[keep])
+  }
 
   g_caa = ggplot(data=caa_dat,aes(x=Year))+
     geom_point(aes(y=obs),size=1.5) +
@@ -724,7 +806,7 @@ caa_plot = function(samres,
 
   # g_caa
   #
-  g_caa_resid = ggplot(data=caa_dat,aes(x=Year,y=resid))+
+  g_caa_resid = ggplot(data=caa_resid,aes(x=Year,y=resid))+
     geom_point(size=1.5) +
     facet_wrap(vars(Age),nrow=2,scales=scales[2]) +
     geom_hline(yintercept=0)+

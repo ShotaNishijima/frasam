@@ -15,3 +15,7 @@ index_plot2(
 \description{
 Indexの当てはまりについてプロットする関数
 }
+\details{
+SAMの残差は、対数観測値から観測尤度で使う対数平均を引いて計算する。
+VPAの残差は、観測値を\code{pred.index}で割った値の対数とする。
+}

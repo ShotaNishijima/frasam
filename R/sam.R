@@ -75,6 +75,14 @@
 #' @param sep_omicron Whether to separate omicron parameters.
 #' @param growth_regime Growth regime setting.
 #' @param fix_zero_f 年齢 x 年の0/1行列。1のセルは対応する年齢・年の実効Fを0にする。
+#' @param obs_bias_corr 観測誤差のバイアス補正を指定する長さ2のベクトル。
+#'   第1要素は年齢別漁獲尾数（\code{caa}）、第2要素は資源量指数（\code{index}）に対応する。
+#'   名前付きの場合は\code{caa}と\code{index}を一つずつ指定する（順不同）。
+#'   \code{0}（\code{FALSE}）は補正なし、\code{1}（\code{TRUE}）は補正あり。
+#'   引数を省略すると\code{tmbdata}に保存された設定を使い、保存値がなければ
+#'   \code{c(caa = 0, index = 0)}を使う。
+#'   補正ありの場合、元のスケールでの観測値の期待値がモデル予測値に一致するよう、
+#'   対数スケールの観測モデルの平均から観測誤差分散の半分を引く。
 
 #'
 #' @details
@@ -174,12 +182,21 @@ sam <- function(dat,
                 ignore.parm.uncertainty = FALSE,
                 change_plusgroup = FALSE,
                 remove.abund = NULL,
-                fix_zero_f = NULL
+                fix_zero_f = NULL,
+                obs_bias_corr = c("caa" = 0, "index" = 0)
 ){
 
+  if (missing(dat) && !is.null(tmbdata)) dat <- NULL
   argname <- ls()
   arglist <- lapply(argname,function(xx) eval(parse(text=xx)))
   names(arglist) <- argname
+
+  obs_bias_corr <- if (missing(obs_bias_corr)) {
+    resolve_obs_bias_corr(tmbdata)
+  } else {
+    resolve_obs_bias_corr(tmbdata, obs_bias_corr)
+  }
+  arglist$obs_bias_corr <- obs_bias_corr
 
   if (!is.null(est.method)) {
     warning(
@@ -544,6 +561,7 @@ sam <- function(dat,
     SR.mode = as.numeric(data$stockRecruitmentModelCode)
   }
 
+  data$obs_bias_corr <- obs_bias_corr
   if (isTRUE(change_plusgroup)) data$obs <- fix_maxage_and_remove_na(data$obs)
 
   # 上でNA対応した後に移動
@@ -956,6 +974,8 @@ sam <- function(dat,
     }
 
     if (opt$convergence!=0) warning("May not converge")
+    # Use the same fitted parameter vector as sdreport().
+    pred_log <- obj$report(obj$env$last.par.best)[["pred_log"]]
     rep <- TMB::sdreport(obj,bias.correct = bias.correct,bias.correct.control = list(sd=bias.correct.sd), getReportCovariance=get.random.vcov,getJointPrecision=getJointPrecision
                          ,ignore.parm.uncertainty=ignore.parm.uncertainty
                          )
@@ -1142,6 +1162,7 @@ sam <- function(dat,
     }
 
     brp1 <- BioRefPt(data, rep, opt, ref.year, is.SR, obj)
+    brp1["pred_log"] <- list(pred_log)
     brp1$par_list = obj$env$parList(opt$par)
   } else {
     brp1 <- list(data=data, obj=obj)
@@ -1156,6 +1177,33 @@ sam <- function(dat,
   return(brp1)
 }
 
+
+
+resolve_obs_bias_corr <- function(tmbdata, obs_bias_corr) {
+  keys <- c("caa", "index")
+  if (missing(obs_bias_corr)) {
+    obs_bias_corr <- tmbdata[["obs_bias_corr"]]
+    if (is.null(obs_bias_corr)) {
+      obs_bias_corr <- c(caa = 0L, index = 0L)
+    }
+  }
+
+  if (length(obs_bias_corr) != 2L || is.object(obs_bias_corr) ||
+      !is.null(dim(obs_bias_corr)) ||
+      !typeof(obs_bias_corr) %in% c("integer", "double", "logical") ||
+      any(!obs_bias_corr %in% c(0L, 1L))) {
+    stop("'obs_bias_corr' must be a vector of length 2 containing only 0 or 1 (or FALSE or TRUE).",
+         call. = FALSE)
+  }
+  if (!is.null(names(obs_bias_corr))) {
+    if (!setequal(names(obs_bias_corr), keys)) {
+      stop("Named 'obs_bias_corr' must contain 'caa' and 'index' exactly once.",
+           call. = FALSE)
+    }
+    obs_bias_corr <- obs_bias_corr[keys]
+  }
+  stats::setNames(as.integer(obs_bias_corr), keys)
+}
 
 
 fix_maxage_and_remove_na <- function(obs, fleet_id = 1, verbose = TRUE) {

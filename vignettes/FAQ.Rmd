@@ -620,6 +620,22 @@ res_rw2$sigma
 c(res_rw$aic, res_ls$aic, res_rw2$aic)
 ```
 
+### 年齢別漁獲尾数や資源量指数の観測誤差をバイアス補正したい {#obs-bias-corr}
+
+年齢別漁獲尾数などの観測値を、元のスケールでモデル予測値の周りにばらつく平均不偏な推定値とみなす場合は、`sam()` の `obs_bias_corr` を使います。第1要素の `caa` は年齢別漁獲尾数、第2要素の `index` は全資源量指数に対応します。`1` で補正を有効にし、`0` で無効にします。既定値は `c(caa = 0, index = 0)` です。
+
+例えば、上の `res_rw` と同じ設定で、年齢別漁獲尾数だけを補正するには次のようにします。
+
+```{r obs-bias-corr, eval = FALSE}
+input <- res_rw$input
+input$obs_bias_corr <- c(caa = 1, index = 0)
+res_caa_bc <- do.call(sam, input)
+```
+
+モデル予測値を $P$、対数スケールの観測誤差分散を $\sigma^2$ とすると、補正を有効にした場合、観測尤度では対数観測値の平均を $\log(P) - \sigma^2/2$ とします。これにより、元のスケールでの観測値の条件付き期待値が $P$ になります。補正を無効にした場合は、元のスケールでの中央値が $P$ になります。[Aldrin et al. (2020)](https://doi.org/10.1016/j.fishres.2020.105585)
+
+`obs_bias_corr` は観測尤度の設定です。`bias.correct` は TMB の `sdreport()` による、推定結果を報告する際のバイアス補正を指定します。`caa_plot()`、`index_plot()`、`index_plot2()` の SAM の残差パネルでは、観測尤度で使う対数平均を基準にします。`do_osa_resid()` にも推定時の観測尤度を通じて補正が反映されます。
+
 ### オメガ法でCPUEに当てはめたい {#omega-method}
 
 `abund = "Bs"`は全体のFから計算した選択率を、`abund = "Bf"`はFに`catch_prop`を掛けて計算した指標ごとの選択率を、資源重量に掛けてIndexに当てはめます。
