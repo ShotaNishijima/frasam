@@ -1,5 +1,12 @@
 
 #' output sam object results
+#' @details The CSV includes observed and predicted indices by year, and
+#'   index settings and estimates by parameter. The three tables use the
+#'   index names and order from \code{res$input$dat$index}.
+#'   The CSV also includes \code{sigma.logC}, \code{sigma.logFsta}, and
+#'   \code{sigma.logN} by age, followed by the number of observations,
+#'   the number of estimated fixed-effect parameters, the log-likelihood,
+#'   and AIC.
 #' @param res sam object
 #'
 #' @importFrom readr write_csv
@@ -27,7 +34,7 @@ out_sam <- function(res,
   # par(mfrow=c(3,2),mar=c(3,3,2,1))
   options(warn=-1)
 
-  write.table2 <- function(x,title.tmp="",is.plot=FALSE,...){
+  write.table2 <- function(x,title.tmp="",is.plot=FALSE,quote=FALSE,...){
     if(is.plot){
       if(!is.null(dim(x))){
         matplot(colnames(x),t(x),type="b",ylim=c(0,max(x,na.rm=T)),pch=substr(rownames(x),1,1))
@@ -46,7 +53,7 @@ out_sam <- function(res,
     else{
       tmp <- x
     }
-    write.table(tmp,append=T,sep=",",quote=FALSE,file=csvname,col.names=F,row.names=F,...)
+    write.table(tmp,append=T,sep=",",quote=quote,file=csvname,col.names=F,row.names=F,...)
   }
 
   pd <- packageDescription("frasam")
@@ -133,5 +140,51 @@ out_sam <- function(res,
   rownames(tmp) <- NULL
   write("\n# F at age",file=csvname,append=T)
   write.table2(tmp,title.tmp="F at age",is.plot=FALSE)
+
+  index <- res$input$dat$index
+  if (NROW(index) > 0L) {
+    index_names <- rownames(index)
+    if (is.null(index_names)) index_names <- as.character(seq_len(nrow(index)))
+    observed_index <- t(index)
+    colnames(observed_index) <- index_names
+
+    write("\n# observed index", file=csvname, append=TRUE)
+    write.table2(observed_index, quote=TRUE, qmethod="double")
+
+    index_parameters <- rbind(
+      abund = res$input$abund,
+      min.age = res$input$min.age,
+      max.age = res$input$max.age,
+      q = res$q,
+      b = res$b,
+      sigma = res$sigma
+    )
+    colnames(index_parameters) <- index_names
+    write("\n# index settings and estimates", file=csvname, append=TRUE)
+    write.table2(index_parameters, quote=TRUE, qmethod="double")
+
+    predicted_index <- t(res$pred.index)
+    colnames(predicted_index) <- index_names
+    write("\n# predicted index", file=csvname, append=TRUE)
+    write.table2(predicted_index, quote=TRUE, qmethod="double")
+  }
+
+  sigma_at_age <- rbind(
+    sigma.logC = res$sigma.logC,
+    sigma.logFsta = res$sigma.logFsta,
+    sigma.logN = res$sigma.logN
+  )
+  colnames(sigma_at_age) <- rownames(res$naa)
+  write("\n# sigma at age", file=csvname, append=TRUE)
+  write.table2(sigma_at_age)
+
+  model_fit <- data.frame(
+    nobs = nrow(res$data$obs),
+    npar = length(res$opt$par),
+    logLik = res$loglik,
+    AIC = res$aic
+  )
+  write("\n# model fit summary", file=csvname, append=TRUE)
+  write_csv(model_fit, file=csvname, append=TRUE, col_names=TRUE)
   # dev.off()
 }
