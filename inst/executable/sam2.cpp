@@ -682,7 +682,9 @@ Type objective_function<Type>::operator() ()
       B_total(i)+=exp(logN(j,i))*stockMeanWeight_true(i,j);
       F_mean(i)+=faa_eff(j,i);
         zz=faa_eff(j,i)+natMor(i,j);
-        Catch_biomass(i)+=exp(logN(j,i))*stockMeanWeight_true(i,j)*faa_eff(j,i)*(1-exp(-zz))/zz;
+        // Catch_biomass(i)+=exp(logN(j,i))*stockMeanWeight_true(i,j)*faa_eff(j,i)*(1-exp(-zz))/zz;
+        // catchMeanWeightを使うように変更
+        Catch_biomass(i)+=exp(logN(j,i))*catchMeanWeight(i,j)*faa_eff(j,i)*(1-exp(-zz))/zz;
         caa_est(j,i)=exp(logN(j,i))*faa_eff(j,i)*(1-exp(-zz))/zz;
     }
     F_mean(i)/=stateDimN;

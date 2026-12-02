@@ -14,10 +14,10 @@ output sam object results
 }
 \details{
 The CSV includes observed and predicted indices by year, and
-index settings and estimates by parameter. The three tables use the
-index names and order from \code{res$input$dat$index}.
-The CSV also includes \code{sigma.logC}, \code{sigma.logFsta}, and
-\code{sigma.logN} by age, followed by the number of observations,
-the number of estimated fixed-effect parameters, the log-likelihood,
-and AIC.
+  index settings and estimates by parameter. The three tables use the
+  index names and order from \code{res$input$dat$index}.
+  The CSV also includes \code{sigma.logC}, \code{sigma.logFsta}, and
+  \code{sigma.logN} by age, followed by the number of observations,
+  the number of estimated fixed-effect parameters, the log-likelihood,
+  and AIC.
 }

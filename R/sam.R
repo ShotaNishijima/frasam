@@ -263,6 +263,11 @@ sam <- function(dat,
       )
     }
 
+    if(is.null(dat$waa.catch)) waa.catch <- waa else waa.catch <- dat$waa.catch
+    if (!identical(dim(waa.catch), dim(waa))) {
+      stop("'waa.catch' must have the same dimensions as 'waa' (ages by years).", call. = FALSE)
+    }
+
     if (!is.numeric(rec.age) || length(rec.age) != 1 || !is.finite(rec.age)) {
       stop("'rec.age' must be a single finite numeric value.", call. = FALSE)
     }
@@ -373,7 +378,8 @@ sam <- function(dat,
     data$years <- as.numeric(colnames(waa))
     data$iy <- data$obs[,1]-min(data$years) #year since the first year
     data$propMat <- data$propMat2 <- as.matrix(t(maa))
-    data$stockMeanWeight <- data$catchMeanWeight <- as.matrix(t(waa))
+    data$stockMeanWeight <- as.matrix(t(waa))
+    data$catchMeanWeight <- as.matrix(t(waa.catch))
     data$natMor <- as.matrix(t(M))
     # data$minAge <- as.matrix(rec.age)
     # data$maxAge <- as.matrix(rec.age+nrow(caa)-1) #cppファイルには使わないデータ
@@ -1157,7 +1163,7 @@ sam <- function(dat,
         }
       }
 
-      output <- list(data=data, obj=obj, opt=opt, rep=rep, q=q1, b=b1, sigma=sigma2, sigma.logC=sigma1, sigma.logFsta=sigma3, sigma.logN=sigma4, rho=rho1, phi=phi, loglik=loglik,aic=aic,N=exp(logN),F=exp(logF),ref.year=rev(ref.year1),SR=SR.name,rec.par=rec.par, BRP0=BRP0,BRPmsy=BRPmsy,naa=naa,faa=faa,baa=baa,ssb=ssb,saa=saa,zaa=zaa,caa=caa,pred.index=pred.index,waa_est=waa_est)
+      output <- list(data=data, obj=obj, opt=opt, rep=rep, q=q1, b=b1, sigma=sigma2, sigma.logC=sigma1, sigma.logFsta=sigma3, sigma.logN=sigma4, rho=rho1, phi=phi, loglik=loglik,aic=aic,N=exp(logN),F=exp(logF),ref.year=rev(ref.year1),SR=SR.name,rec.par=rec.par, BRP0=BRP0,BRPmsy=BRPmsy,naa=naa,faa=faa,baa=baa,ssb=ssb,saa=saa,zaa=zaa,caa=caa,pred.index=pred.index,waa_est=waa_est,wcaa= caa*t(data$catchMeanWeight))
       return(output)
     }
 
