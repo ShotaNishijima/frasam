@@ -8,7 +8,7 @@ out_par = function(res,filename=NULL) {
   param_table = data.frame("FE"=names(res$rep$par.fixed),"MLE" = res$rep$par.fixed,"SE"=sqrt(diag(res$rep$cov.fixed))) %>%
     mutate("Gradient" = res$rep$gradient.fixed) %>%
     mutate("Unlinked value" =
-             dplyr:case_when(str_detect(FE,"logit") ~ 1/(1+exp(-MLE)),
+             dplyr::case_when(str_detect(FE,"logit") ~ 1/(1+exp(-MLE)),
                              str_detect(FE,"phi") ~ tanh(MLE/2),
                              TRUE ~ exp(MLE)))
 
