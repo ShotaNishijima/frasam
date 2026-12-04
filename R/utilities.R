@@ -27,7 +27,11 @@
 # get performance measures
 get_pm <- function(res_sam,
                    res_future=NULL,
-                   waa_catch=res_sam$input$dat$waa,
+                   waa_catch = if (is.null(res_sam$input$dat$waa.catch)) {
+                     res_sam$input$dat$waa
+                   } else {
+                     res_sam$input$dat$waa.catch
+                   },
                    last_year=2023,
                    waa_biom=res_sam$input$dat$waa,
                    year_biol=2016:2023,
@@ -52,7 +56,8 @@ get_pm <- function(res_sam,
 
   # define state variables
   aveF  <- colSums(res_sam$caa * res_sam$input$dat$waa.catch * res_sam$faa)/colSums(res_sam$caa * res_sam$input$dat$waa)
-  Erate <- colSums(res_sam$caa * res_sam$input$dat$waa.catch)/colSums(res_sam$baa)
+  Erate <- colSums(res_sam$caa * waa_catch) /
+    colSums(res_sam$naa * waa_catch)
   ssb   <- colSums(res_sam$ssb)
 
   aveF <- aveF[as.character(start_year:last_year)]

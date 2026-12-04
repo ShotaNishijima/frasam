@@ -20,4 +20,7 @@ The CSV includes observed and predicted indices by year, and
   \code{sigma.logN} by age, followed by the number of observations,
   the number of estimated fixed-effect parameters, the log-likelihood,
   and AIC.
+  Exploitable biomass is extracted from the ADREPORT summary of
+  \code{Exploitable_biomass}, with the same estimate and uncertainty
+  columns as total stock biomass, catch biomass, and exploitation rate.
 }

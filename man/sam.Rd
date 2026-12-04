@@ -236,6 +236,13 @@ sam(
 
 \item{varNfix}{??}
 }
+\value{
+SAMの推定結果を格納したリスト。
+  \code{ebaa}は年齢（行）×年（列）の漁獲用体重換算資源量
+  （exploitable biomass at age）で、\code{naa * waa.catch}に相当する。
+  \code{waa.catch}が未指定の場合は\code{waa}を使用する。
+  選択率は掛けず、年別合計を漁獲率の分母に使用する。
+}
 \description{
 SAMによる資源計算を実施する
 }

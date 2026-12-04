@@ -85,6 +85,11 @@
 #'   対数スケールの観測モデルの平均から観測誤差分散の半分を引く。
 
 #'
+#' @return SAMの推定結果を格納したリスト。
+#'   \code{ebaa}は年齢（行）×年（列）の漁獲用体重換算資源量
+#'   （exploitable biomass at age）で、\code{naa * waa.catch}に相当する。
+#'   \code{waa.catch}が未指定の場合は\code{waa}を使用する。
+#'   選択率は掛けず、年別合計を漁獲率の分母に使用する。
 #' @details
 #' \code{abund = "Bf"}は、\code{catch_prop}の対象Indexのスライスにomegaを指定し、
 #' \code{sel.def = "mean"}とすることで、\code{frasyr::vpa(abund = "Bo")}
@@ -1163,7 +1168,7 @@ sam <- function(dat,
         }
       }
 
-      output <- list(data=data, obj=obj, opt=opt, rep=rep, q=q1, b=b1, sigma=sigma2, sigma.logC=sigma1, sigma.logFsta=sigma3, sigma.logN=sigma4, rho=rho1, phi=phi, loglik=loglik,aic=aic,N=exp(logN),F=exp(logF),ref.year=rev(ref.year1),SR=SR.name,rec.par=rec.par, BRP0=BRP0,BRPmsy=BRPmsy,naa=naa,faa=faa,baa=baa,ssb=ssb,saa=saa,zaa=zaa,caa=caa,pred.index=pred.index,waa_est=waa_est,wcaa= caa*t(data$catchMeanWeight))
+      output <- list(data=data, obj=obj, opt=opt, rep=rep, q=q1, b=b1, sigma=sigma2, sigma.logC=sigma1, sigma.logFsta=sigma3, sigma.logN=sigma4, rho=rho1, phi=phi, loglik=loglik,aic=aic,N=exp(logN),F=exp(logF),ref.year=rev(ref.year1),SR=SR.name,rec.par=rec.par, BRP0=BRP0,BRPmsy=BRPmsy,naa=naa,faa=faa,baa=baa,ssb=ssb,saa=saa,zaa=zaa,caa=caa,pred.index=pred.index,waa_est=waa_est,wcaa= caa*t(data$catchMeanWeight),ebaa=naa*t(data$catchMeanWeight))
       return(output)
     }
 

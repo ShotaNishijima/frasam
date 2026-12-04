@@ -253,6 +253,7 @@ Type objective_function<Type>::operator() ()
   vector<Type> B_total(timeSteps);
   vector<Type> F_mean(timeSteps);
   vector<Type> Catch_biomass(timeSteps);
+  vector<Type> Exploitable_biomass(timeSteps);
   vector<Type> Exploitation_rate(timeSteps);
   vector<Type> scale_U(timeSteps);
 
@@ -678,8 +679,10 @@ Type objective_function<Type>::operator() ()
     B_total(i)=0.0;
     F_mean(i)=0.0;
     Catch_biomass(i)=0.0;
+    Exploitable_biomass(i)=0.0;
     for(int j=0; j<stateDimN; j++){
       B_total(i)+=exp(logN(j,i))*stockMeanWeight_true(i,j);
+      Exploitable_biomass(i)+=exp(logN(j,i))*catchMeanWeight(i,j);
       F_mean(i)+=faa_eff(j,i);
         zz=faa_eff(j,i)+natMor(i,j);
         // Catch_biomass(i)+=exp(logN(j,i))*stockMeanWeight_true(i,j)*faa_eff(j,i)*(1-exp(-zz))/zz;
@@ -688,7 +691,9 @@ Type objective_function<Type>::operator() ()
         caa_est(j,i)=exp(logN(j,i))*faa_eff(j,i)*(1-exp(-zz))/zz;
     }
     F_mean(i)/=stateDimN;
-    Exploitation_rate(i)=Catch_biomass(i)/B_total(i);
+    // Exploitation_rate(i)=Catch_biomass(i)/B_total(i);
+    // frasyrに合わせてwaa.catch由来のexploitable biomassを分母に使用するように変更（2026/12/04）
+    Exploitation_rate(i)=Catch_biomass(i)/Exploitable_biomass(i);
     scale_U(i)=Exploitation_rate(i)/(1-Exploitation_rate(i));
   }
 
@@ -892,6 +897,7 @@ Type objective_function<Type>::operator() ()
   ADREPORT(F_mean);
   ADREPORT(phi1);
   ADREPORT(Catch_biomass);
+  ADREPORT(Exploitable_biomass);
   ADREPORT(Exploitation_rate);
   ADREPORT(scale_U);
   ADREPORT(stockMeanWeight_true);

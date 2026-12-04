@@ -42,7 +42,8 @@ convert_sam_tibble <- function(samres) {
   } else {
     total.catch <- colSums(samres$caa * waa_catch, na.rm = TRUE)
   }
-  U <- total.catch/colSums(samres$baa, na.rm=T)
+  U <- total.catch /
+    colSums(samres$naa * waa_catch, na.rm = TRUE)
 
   SSB <- convert_sam_vector(colSums(samres$ssb,na.rm=T),"SSB") %>%
     dplyr::filter(value>0&!is.na(value))

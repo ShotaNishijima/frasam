@@ -8,7 +8,12 @@
 get_pm(
   res_sam,
   res_future = NULL,
-  waa_catch = res_sam$input$dat$waa,
+  waa_catch = if (is.null(res_sam$input$dat$waa.catch)) {
+     res_sam$input$dat$waa
+ }
+    else {
+     res_sam$input$dat$waa.catch
+ },
   last_year = 2023,
   waa_biom = res_sam$input$dat$waa,
   year_biol = 2016:2023,

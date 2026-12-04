@@ -7,6 +7,9 @@
 #'   \code{sigma.logN} by age, followed by the number of observations,
 #'   the number of estimated fixed-effect parameters, the log-likelihood,
 #'   and AIC.
+#'   Exploitable biomass is extracted from the ADREPORT summary of
+#'   \code{Exploitable_biomass}, with the same estimate and uncertainty
+#'   columns as total stock biomass, catch biomass, and exploitation rate.
 #' @param res sam object
 #'
 #' @importFrom readr write_csv
@@ -114,15 +117,20 @@ out_sam <- function(res,
   write("\n# mean F",file=csvname,append=T)
   write.table2(tmp,title.tmp="Mean F",is.plot=FALSE)
 
-  tmp <- sumrep[rownames(sumrep)=="Exploitation_rate",]
-  rownames(tmp) <- colnames(res$naa)
-  write("\n# exploitation rate",file=csvname,append=T)
-  write.table2(tmp,title.tmp="Exploitation rate",is.plot=FALSE)
-
   tmp <- sumrep[rownames(sumrep)=="Catch_biomass",]
   rownames(tmp) <- colnames(res$naa)
   write("\n# catch biomass",file=csvname,append=T)
   write.table2(tmp,title.tmp="Catch biomass",is.plot=FALSE)
+
+  tmp <- sumrep[rownames(sumrep)=="Exploitable_biomass", , drop=FALSE]
+  rownames(tmp) <- colnames(res$naa)
+  write("\n# exploitable biomass",file=csvname,append=T)
+  write.table2(tmp,title.tmp="Exploitable biomass",is.plot=FALSE)
+
+  tmp <- sumrep[rownames(sumrep)=="Exploitation_rate",]
+  rownames(tmp) <- colnames(res$naa)
+  write("\n# exploitation rate",file=csvname,append=T)
+  write.table2(tmp,title.tmp="Exploitation rate",is.plot=FALSE)
 
   write("\n# YPR & SPR history ",file=csvname,append=T)
   get.SPR(res)$ysdata %>% rownames_to_column(var="year") %>%
