@@ -71,10 +71,19 @@ out_sam <- function(res,
   write("\n# weight at age for biomass calculation", file=csvname,append=T)
   write.table2(t(res$input$dat$waa),title.tmp="Weight at age (for biomass)")
 
-  if(!is.null(res$input$dat$waa.catch)){
-    write("\n# weight at age for catch calculation", file=csvname,append=T)
-    write.table2(t(res$input$dat$waa.catch),title.tmp="Weight at age (for catch)")
+  waa_catch <- res$input$dat$waa.catch
+  if (is.null(waa_catch)) {
+    waa_catch <- res$input$dat$waa
   }
+  write("\n# weight at age for catch calculation", file=csvname, append=TRUE)
+  write.table2(t(waa_catch), title.tmp="Weight at age (for catch)")
+
+  wcaa <- res$wcaa
+  if (is.null(wcaa)) {
+    wcaa <- res$caa * waa_catch
+  }
+  write("\n# predicted catch weight at age", file=csvname, append=TRUE)
+  write.table2(t(wcaa), title.tmp="Predicted catch weight at age")
 
   write("\n# M at age",file=csvname,append=T)
   write.table2(t(res$input$dat$M),title.tmp="M at age")

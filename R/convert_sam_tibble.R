@@ -32,10 +32,15 @@ convert_sam_df <- function(df,name){
 #'
 convert_sam_tibble <- function(samres) {
 
+  waa_catch <- samres$input$dat$waa.catch
+  if (is.null(waa_catch)) {
+    waa_catch <- samres$input$dat$waa
+  }
+
   if (class(samres)[1] == "vpa") {
-    total.catch <- colSums(samres$input$dat$caa*samres$input$dat$waa,na.rm=T)
-  } else{
-    total.catch <- colSums(samres$caa*samres$input$dat$waa,na.rm=T)
+    total.catch <- colSums(samres$input$dat$caa * waa_catch, na.rm = TRUE)
+  } else {
+    total.catch <- colSums(samres$caa * waa_catch, na.rm = TRUE)
   }
   U <- total.catch/colSums(samres$baa, na.rm=T)
 
