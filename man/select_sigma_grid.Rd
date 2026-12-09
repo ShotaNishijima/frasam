@@ -9,7 +9,9 @@ select_sigma_grid(
   grid = expand.grid(var = c("varC", "varF", "varN", "index.key")[1:2], X = 1:2),
   stopAIC = TRUE,
   check_converge = TRUE,
-  SEmax = 10
+  SEmax = 10,
+  sigma_range = c(1e-04, 10),
+  ...
 )
 }
 \arguments{
@@ -22,6 +24,12 @@ select_sigma_grid(
 \item{check_converge}{TRUE（既定値）の場合、\code{check_fit_sam}を通ったモデルのみ選択する。}
 
 \item{SEmax}{固定効果の標準誤差の上限。\code{check_fit_sam}の\code{se_max}に渡す。}
+
+\item{sigma_range}{報告された標準偏差の許容範囲（下限、上限の順で両端を含む）。
+\code{check_fit_sam}に渡す。モデル選択には\code{check_converge = TRUE}の場合に適用する。}
+
+\item{...}{\code{check_fit_sam}に渡す追加の診断引数。\code{verbose}の既定値は
+\code{FALSE}。\code{se_max}を指定した場合は\code{SEmax}より優先する。}
 }
 \value{
 \code{tbl_sigma}（\code{fit_ok}に適合チェックの合否を記録）、
@@ -34,5 +42,5 @@ select_sigma_grid(
 各ステップで適合チェックを通り、AICが有限の候補から最小AICのモデルを選ぶ。
   候補がなければ探索を終了する。初期モデルも同じ基準で判定し、合格モデルが
   一つもない場合は\code{bestres}を\code{NULL}とする。最適化の収束コードは
-  \code{check_fit_sam}の既定動作と同様、合否判定には使わない。
+  \code{require_optimizer_convergence = TRUE}の場合に合否判定に使う。
 }
