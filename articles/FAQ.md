@@ -198,17 +198,17 @@ length(res_fixed_p0$input$abund)
 fit_check <- check_fit_sam(res_rw)
 #>                          check    ok              value       threshold
 #>          optimizer convergence  TRUE                  0               0
-#>      positive definite Hessian FALSE              FALSE            TRUE
-#>  maximum fixed-effect gradient  TRUE          9.149e-05            0.01
-#>    finite fixed effects and SE FALSE              17/18             all
-#>        maximum fixed-effect SE  TRUE             0.6787             Inf
-#>  maximum absolute fixed effect  TRUE              10.44             Inf
-#>           reported sigma range FALSE 2.912e-05 to 1.373     1e-04 to 10
+#>      positive definite Hessian  TRUE               TRUE            TRUE
+#>  maximum fixed-effect gradient  TRUE          1.804e-06            0.01
+#>    finite fixed effects and SE  TRUE              18/18             all
+#>        maximum fixed-effect SE  TRUE              31.98             Inf
+#>  maximum absolute fixed effect  TRUE              10.32             Inf
+#>           reported sigma range FALSE 3.289e-05 to 1.373     1e-04 to 10
 #>             reported rho range  TRUE   0.9796 to 0.9796 1e-04 to 0.9999
 #>  parameters near finite bounds  TRUE                  0               0
 #>                                                                         message
 #>                                                        relative convergence (4)
-#>                                         sdreport does not report pdHess = TRUE.
+#>                                                 sdreport reports pdHess = TRUE.
 #>                                         Maximum absolute fixed-effect gradient.
 #>                    Fixed-effect estimates and standard errors should be finite.
 #>                         Large standard errors can indicate weak identification.
@@ -232,17 +232,17 @@ fit_check$ok
 fit_check$checks
 #>                           check    ok              value       threshold
 #> 1         optimizer convergence  TRUE                  0               0
-#> 2     positive definite Hessian FALSE              FALSE            TRUE
-#> 3 maximum fixed-effect gradient  TRUE          9.149e-05            0.01
-#> 4   finite fixed effects and SE FALSE              17/18             all
-#> 5       maximum fixed-effect SE  TRUE             0.6787             Inf
-#> 6 maximum absolute fixed effect  TRUE              10.44             Inf
-#> 7          reported sigma range FALSE 2.912e-05 to 1.373     1e-04 to 10
+#> 2     positive definite Hessian  TRUE               TRUE            TRUE
+#> 3 maximum fixed-effect gradient  TRUE          1.804e-06            0.01
+#> 4   finite fixed effects and SE  TRUE              18/18             all
+#> 5       maximum fixed-effect SE  TRUE              31.98             Inf
+#> 6 maximum absolute fixed effect  TRUE              10.32             Inf
+#> 7          reported sigma range FALSE 3.289e-05 to 1.373     1e-04 to 10
 #> 8            reported rho range  TRUE   0.9796 to 0.9796 1e-04 to 0.9999
 #> 9 parameters near finite bounds  TRUE                  0               0
 #>                                                                          message
 #> 1                                                       relative convergence (4)
-#> 2                                        sdreport does not report pdHess = TRUE.
+#> 2                                                sdreport reports pdHess = TRUE.
 #> 3                                        Maximum absolute fixed-effect gradient.
 #> 4                   Fixed-effect estimates and standard errors should be finite.
 #> 5                        Large standard errors can indicate weak identification.
@@ -292,11 +292,11 @@ fit_check$checks[
   ),
 ]
 #>                           check    ok              value   threshold
-#> 2     positive definite Hessian FALSE              FALSE        TRUE
-#> 3 maximum fixed-effect gradient  TRUE          9.149e-05        0.01
-#> 7          reported sigma range FALSE 2.912e-05 to 1.373 1e-04 to 10
+#> 2     positive definite Hessian  TRUE               TRUE        TRUE
+#> 3 maximum fixed-effect gradient  TRUE          1.804e-06        0.01
+#> 7          reported sigma range FALSE 3.289e-05 to 1.373 1e-04 to 10
 #>                                                                          message
-#> 2                                        sdreport does not report pdHess = TRUE.
+#> 2                                                sdreport reports pdHess = TRUE.
 #> 3                                        Maximum absolute fixed-effect gradient.
 #> 7 Reported standard deviations should be finite and within the diagnostic range.
 #>   required
@@ -313,22 +313,22 @@ fit_check$checks[
 
 head(fit_check$fixed)
 #>           name   estimate         se      gradient
-#> 1         logQ -5.3393495 0.17712418 -8.920917e-05
-#> 2         logQ -4.7404497 0.21984642  7.633456e-06
-#> 3         logQ -5.5526327 0.08309909 -2.362433e-05
-#> 4         logQ  0.3089116 0.06075805  7.199742e-05
-#> 5         logQ -4.0119936 0.11963059 -3.293605e-06
-#> 6 logSdLogFsta -0.4669708 0.16208344 -5.334321e-05
+#> 1         logQ -5.3393468 0.17712448  3.921304e-08
+#> 2         logQ -4.7404500 0.21984633  5.851147e-07
+#> 3         logQ -5.5526326 0.08309918 -1.134960e-06
+#> 4         logQ  0.3089114 0.06075810  9.847223e-07
+#> 5         logQ -4.0119936 0.11963073  1.017210e-07
+#> 6 logSdLogFsta -0.4669702 0.16208346 -1.449385e-06
 
 fit_check$fixed[
   order(abs(fit_check$fixed$gradient), decreasing = TRUE),
 ][1:5, ]
-#>           name   estimate         se      gradient
-#> 14 logSdLogObs  0.3169788 0.11343027  9.148614e-05
-#> 1         logQ -5.3393495 0.17712418 -8.920917e-05
-#> 16 logSdLogObs -1.0831408 0.11898602 -7.426512e-05
-#> 4         logQ  0.3089116 0.06075805  7.199742e-05
-#> 15 logSdLogObs -0.7159737 0.12362963  6.674255e-05
+#>            name    estimate          se      gradient
+#> 10  logSdLogObs  -0.5883392  0.10542663 -1.804162e-06
+#> 6  logSdLogFsta  -0.4669702  0.16208346 -1.449385e-06
+#> 3          logQ  -5.5526326  0.08309918 -1.134960e-06
+#> 9     logSdLogN -10.3222493 31.98111099  9.974563e-07
+#> 4          logQ   0.3089114  0.06075810  9.847223e-07
 ```
 
 診断のしきい値は引数で変更できます。 例えば、勾配をより厳しく見る場合は
@@ -339,17 +339,17 @@ fit_check$fixed[
 check_fit_sam(res_rw, gradient_tol = 1e-4, verbose = FALSE)$checks
 #>                           check    ok              value       threshold
 #> 1         optimizer convergence  TRUE                  0               0
-#> 2     positive definite Hessian FALSE              FALSE            TRUE
-#> 3 maximum fixed-effect gradient  TRUE          9.149e-05           1e-04
-#> 4   finite fixed effects and SE FALSE              17/18             all
-#> 5       maximum fixed-effect SE  TRUE             0.6787             Inf
-#> 6 maximum absolute fixed effect  TRUE              10.44             Inf
-#> 7          reported sigma range FALSE 2.912e-05 to 1.373     1e-04 to 10
+#> 2     positive definite Hessian  TRUE               TRUE            TRUE
+#> 3 maximum fixed-effect gradient  TRUE          1.804e-06           1e-04
+#> 4   finite fixed effects and SE  TRUE              18/18             all
+#> 5       maximum fixed-effect SE  TRUE              31.98             Inf
+#> 6 maximum absolute fixed effect  TRUE              10.32             Inf
+#> 7          reported sigma range FALSE 3.289e-05 to 1.373     1e-04 to 10
 #> 8            reported rho range  TRUE   0.9796 to 0.9796 1e-04 to 0.9999
 #> 9 parameters near finite bounds  TRUE                  0               0
 #>                                                                          message
 #> 1                                                       relative convergence (4)
-#> 2                                        sdreport does not report pdHess = TRUE.
+#> 2                                                sdreport reports pdHess = TRUE.
 #> 3                                        Maximum absolute fixed-effect gradient.
 #> 4                   Fixed-effect estimates and standard errors should be finite.
 #> 5                        Large standard errors can indicate weak identification.
@@ -377,41 +377,41 @@ check_fit_sam(res_rw, gradient_tol = 1e-4, verbose = FALSE)$checks
 
 fit_check$sigma
 #>             type index        value    ok   problem
-#> 1          sigma     1 1.0984890929  TRUE          
-#> 2          sigma     2 1.3729734454  TRUE          
-#> 3          sigma     3 0.4887159970  TRUE          
-#> 4          sigma     4 0.3385306104  TRUE          
-#> 5          sigma     5 0.7328950931  TRUE          
-#> 6     sigma.logC     1 0.5552488252  TRUE          
-#> 7     sigma.logC     2 0.5552488252  TRUE          
-#> 8     sigma.logC     3 0.2702569703  TRUE          
-#> 9     sigma.logC     4 0.2702569703  TRUE          
-#> 10    sigma.logC     5 0.2702569703  TRUE          
-#> 11    sigma.logC     6 0.4575534717  TRUE          
-#> 12    sigma.logC     7 0.4575534717  TRUE          
-#> 13 sigma.logFsta     1 0.6268984043  TRUE          
-#> 14 sigma.logFsta     2 0.6268984043  TRUE          
-#> 15 sigma.logFsta     3 0.3127728300  TRUE          
-#> 16 sigma.logFsta     4 0.3127728300  TRUE          
-#> 17 sigma.logFsta     5 0.3127728300  TRUE          
-#> 18 sigma.logFsta     6 0.3127728300  TRUE          
-#> 19 sigma.logFsta     7 0.3127728300  TRUE          
-#> 20    sigma.logN     1 0.6279345910  TRUE          
-#> 21    sigma.logN     2 0.0000291237 FALSE too small
-#> 22    sigma.logN     3 0.0000291237 FALSE too small
-#> 23    sigma.logN     4 0.0000291237 FALSE too small
-#> 24    sigma.logN     5 0.0000291237 FALSE too small
-#> 25    sigma.logN     6 0.0000291237 FALSE too small
-#> 26    sigma.logN     7 0.0000291237 FALSE too small
+#> 1          sigma     1 1.098490e+00  TRUE          
+#> 2          sigma     2 1.372972e+00  TRUE          
+#> 3          sigma     3 4.887155e-01  TRUE          
+#> 4          sigma     4 3.385310e-01  TRUE          
+#> 5          sigma     5 7.328952e-01  TRUE          
+#> 6     sigma.logC     1 5.552487e-01  TRUE          
+#> 7     sigma.logC     2 5.552487e-01  TRUE          
+#> 8     sigma.logC     3 2.702570e-01  TRUE          
+#> 9     sigma.logC     4 2.702570e-01  TRUE          
+#> 10    sigma.logC     5 2.702570e-01  TRUE          
+#> 11    sigma.logC     6 4.575531e-01  TRUE          
+#> 12    sigma.logC     7 4.575531e-01  TRUE          
+#> 13 sigma.logFsta     1 6.268988e-01  TRUE          
+#> 14 sigma.logFsta     2 6.268988e-01  TRUE          
+#> 15 sigma.logFsta     3 3.127728e-01  TRUE          
+#> 16 sigma.logFsta     4 3.127728e-01  TRUE          
+#> 17 sigma.logFsta     5 3.127728e-01  TRUE          
+#> 18 sigma.logFsta     6 3.127728e-01  TRUE          
+#> 19 sigma.logFsta     7 3.127728e-01  TRUE          
+#> 20    sigma.logN     1 6.279343e-01  TRUE          
+#> 21    sigma.logN     2 3.289305e-05 FALSE too small
+#> 22    sigma.logN     3 3.289305e-05 FALSE too small
+#> 23    sigma.logN     4 3.289305e-05 FALSE too small
+#> 24    sigma.logN     5 3.289305e-05 FALSE too small
+#> 25    sigma.logN     6 3.289305e-05 FALSE too small
+#> 26    sigma.logN     7 3.289305e-05 FALSE too small
 
 fit_check$sigma[!fit_check$sigma$ok, ]
-#>          type index       value    ok   problem
-#> 21 sigma.logN     2 2.91237e-05 FALSE too small
-#> 22 sigma.logN     3 2.91237e-05 FALSE too small
-#> 23 sigma.logN     4 2.91237e-05 FALSE too small
-#> 24 sigma.logN     5 2.91237e-05 FALSE too small
-#> 25 sigma.logN     6 2.91237e-05 FALSE too small
-#> 26 sigma.logN     7 2.91237e-05 FALSE too small
+#>          type index        value    ok   problem
+#> 21 sigma.logN     2 3.289305e-05 FALSE too small
+#> 22 sigma.logN     3 3.289305e-05 FALSE too small
+#> 23 sigma.logN     4 3.289305e-05 FALSE too small
+#> 24 sigma.logN     5 3.289305e-05 FALSE too small
+#> 25 sigma.logN     6 3.289305e-05 FALSE too small
+#> 26 sigma.logN     7 3.289305e-05 FALSE too small
 ```
 
 しきい値を変えて確認したい場合は、`sigma_range` を指定します。
@@ -429,7 +429,7 @@ fit_check_strict_sigma$checks[
   fit_check_strict_sigma$checks$check == "reported sigma range",
 ]
 #>                  check    ok              value threshold
-#> 7 reported sigma range FALSE 2.912e-05 to 1.373  0.5 to 1
+#> 7 reported sigma range FALSE 3.289e-05 to 1.373  0.5 to 1
 #>                                                                          message
 #> 7 Reported standard deviations should be finite and within the diagnostic range.
 #>   required
@@ -437,26 +437,26 @@ fit_check_strict_sigma$checks[
 
 fit_check_strict_sigma$sigma[!fit_check_strict_sigma$sigma$ok, ]
 #>             type index        value    ok   problem
-#> 1          sigma     1 1.0984890929 FALSE too large
-#> 2          sigma     2 1.3729734454 FALSE too large
-#> 3          sigma     3 0.4887159970 FALSE too small
-#> 4          sigma     4 0.3385306104 FALSE too small
-#> 8     sigma.logC     3 0.2702569703 FALSE too small
-#> 9     sigma.logC     4 0.2702569703 FALSE too small
-#> 10    sigma.logC     5 0.2702569703 FALSE too small
-#> 11    sigma.logC     6 0.4575534717 FALSE too small
-#> 12    sigma.logC     7 0.4575534717 FALSE too small
-#> 15 sigma.logFsta     3 0.3127728300 FALSE too small
-#> 16 sigma.logFsta     4 0.3127728300 FALSE too small
-#> 17 sigma.logFsta     5 0.3127728300 FALSE too small
-#> 18 sigma.logFsta     6 0.3127728300 FALSE too small
-#> 19 sigma.logFsta     7 0.3127728300 FALSE too small
-#> 21    sigma.logN     2 0.0000291237 FALSE too small
-#> 22    sigma.logN     3 0.0000291237 FALSE too small
-#> 23    sigma.logN     4 0.0000291237 FALSE too small
-#> 24    sigma.logN     5 0.0000291237 FALSE too small
-#> 25    sigma.logN     6 0.0000291237 FALSE too small
-#> 26    sigma.logN     7 0.0000291237 FALSE too small
+#> 1          sigma     1 1.098490e+00 FALSE too large
+#> 2          sigma     2 1.372972e+00 FALSE too large
+#> 3          sigma     3 4.887155e-01 FALSE too small
+#> 4          sigma     4 3.385310e-01 FALSE too small
+#> 8     sigma.logC     3 2.702570e-01 FALSE too small
+#> 9     sigma.logC     4 2.702570e-01 FALSE too small
+#> 10    sigma.logC     5 2.702570e-01 FALSE too small
+#> 11    sigma.logC     6 4.575531e-01 FALSE too small
+#> 12    sigma.logC     7 4.575531e-01 FALSE too small
+#> 15 sigma.logFsta     3 3.127728e-01 FALSE too small
+#> 16 sigma.logFsta     4 3.127728e-01 FALSE too small
+#> 17 sigma.logFsta     5 3.127728e-01 FALSE too small
+#> 18 sigma.logFsta     6 3.127728e-01 FALSE too small
+#> 19 sigma.logFsta     7 3.127728e-01 FALSE too small
+#> 21    sigma.logN     2 3.289305e-05 FALSE too small
+#> 22    sigma.logN     3 3.289305e-05 FALSE too small
+#> 23    sigma.logN     4 3.289305e-05 FALSE too small
+#> 24    sigma.logN     5 3.289305e-05 FALSE too small
+#> 25    sigma.logN     6 3.289305e-05 FALSE too small
+#> 26    sigma.logN     7 3.289305e-05 FALSE too small
 ```
 
 #### 以前の解析結果の初期値を利用したい
@@ -592,13 +592,13 @@ input$varN.fix <- c(NA,0.0001) #SDではなくて分散
 
 res_varNfix = do.call(sam, input)
 res_varNfix$sigma.logN #1歳魚以上はSD=0.01に固定
-#> [1] 0.6276342 0.0100000 0.0100000 0.0100000 0.0100000 0.0100000 0.0100000
+#> [1] 0.6276345 0.0100000 0.0100000 0.0100000 0.0100000 0.0100000 0.0100000
 
 check_fit_sam(res_varNfix, verbose = TRUE) #すべてOKになる
 #>                          check   ok            value       threshold
 #>          optimizer convergence TRUE                0               0
 #>      positive definite Hessian TRUE             TRUE            TRUE
-#>  maximum fixed-effect gradient TRUE         0.000113            0.01
+#>  maximum fixed-effect gradient TRUE         0.000307            0.01
 #>    finite fixed effects and SE TRUE            17/17             all
 #>        maximum fixed-effect SE TRUE           0.6788             Inf
 #>  maximum absolute fixed effect TRUE            5.553             Inf
@@ -665,9 +665,9 @@ idx_logC <- sapply(unique(res_varNfix$sigma.logC), function(z) {
 idx_logC
 #> [1] 1 2 3
 sigma_hat[idx_logC]
-#> [1] 0.5552562 0.2700810 0.4574320
+#> [1] 0.5552562 0.2700814 0.4574319
 exp(input$p0.list$logSdLogObs[idx_logC])
-#> [1] 0.5552562 0.2700810 0.4574320
+#> [1] 0.5552562 0.2700814 0.4574319
 
 # 例: すべてのsigma.logCを 0.2 に固定する
 fix_pos <- idx_logC[]
@@ -691,7 +691,7 @@ abs(res_sigma02$sigma.logC - 0.2) < 1e-6
 # 固定したパラメータは opt$par には出てこない
 res_sigma02$opt$par[names(res_sigma02$opt$par) == "logSdLogObs"]
 #> logSdLogObs logSdLogObs logSdLogObs logSdLogObs logSdLogObs 
-#>   0.1326091   0.3298169  -0.6822937  -1.0575773  -0.2981352
+#>   0.1326093   0.3298165  -0.6822933  -1.0575784  -0.2981354
 ```
 
 #### VPAと同じような設定で解析したい
@@ -865,7 +865,7 @@ ggplot2::ggplot(
 ``` r
 
 res_rw$sigma #index毎に異なる
-#> [1] 1.0984891 1.3729734 0.4887160 0.3385306 0.7328951
+#> [1] 1.0984899 1.3729719 0.4887155 0.3385310 0.7328952
 
 input <- res_rw$input
 input$index.key <- rep(0, length(input$abund))
@@ -876,7 +876,7 @@ res_ls$sigma
 input$index.key <- c(0,0,1,2,3)
 res_rw2 <- do.call(sam, input)
 res_rw2$sigma
-#> [1] 1.2438603 1.2438603 0.4909690 0.3384183 0.7341530
+#> [1] 1.2438601 1.2438601 0.4909689 0.3384183 0.7341533
 
 #AICの比較
 c(res_rw$aic, res_ls$aic, res_rw2$aic)
@@ -941,7 +941,7 @@ input$b.est <- TRUE
 input$p0.list <- res_rw$par_list
 res_estb_full <- do.call(sam, input)
 res_estb_full$b #すべてのindexでbが推定される
-#> [1] 0.9775710 0.9484922 1.0082816 0.9249460 0.8870793
+#> [1] 0.9775702 0.9484943 1.0082821 0.9249481 0.8870789
 check_fit_sam(res_estb_full, verbose = FALSE)
 
 c(res_rw$aic, res_estb_full$aic)
@@ -950,7 +950,7 @@ c(res_rw$aic, res_estb_full$aic)
 input$b.fix <- c(1,1,1,1,NA) #1-4番目のindexはb=1に固定し、5番目のindexはb推定を行う
 res_estb_45 <- do.call(sam, input)
 res_estb_45$b #
-#> [1] 1.0000000 1.0000000 1.0000000 1.0000000 0.8962068
+#> [1] 1.0000000 1.0000000 1.0000000 1.0000000 0.8962088
 check_fit_sam(res_estb_45, verbose = FALSE)
 
 c(res_rw$aic, res_estb_full$aic, res_estb_45$aic)
@@ -1092,11 +1092,11 @@ knitr::kable(factor_b$age_aggregated)
 
 |  | 1975 | 1976 | 1977 | 1978 | 1979 | 1980 | 1981 | 1982 | 1983 | 1984 | 1985 | 1986 | 1987 | 1988 | 1989 | 1990 | 1991 | 1992 | 1993 | 1994 | 1995 | 1996 | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| recruitment | 1899014 | 2746767.5 | 2319572.1 | 1218772.6 | 974170.0 | 1300255.5 | 1766563.4 | 2380309.2 | 2563590.872 | 3946421.7 | 6591955.4 | 3144128 | 1720908 | 524068.6 | 229790.487 | 209013.03 | 374793.77 | 568535.50 | 265439.7 | 138938.18 | 199711.04 | 292524.988 | 205737.66674 | 99982.040 | 111996.28 | 101083.98 | 135624.18 | 154295.326 | 176931.994 | 396692.747 | 286201.80 | 193078.11 | 312307.67 | 345682.396 | 534583.09 | 454417.64 | 492902.79 | 994489.90 | 2377608.550 | 5744266.68 |
-| growth | 0 | 2312898.2 | 2865683.5 | 2794474.1 | 1769573.3 | 1236480.7 | 1382504.5 | 1857527.0 | 2555481.767 | 3037351.1 | 4388187.7 | 6694207 | 4273697 | 2245674.0 | 693891.180 | 221811.56 | 204113.74 | 358989.75 | 573120.6 | 397856.60 | 167573.76 | 164067.401 | 261992.49146 | 243683.397 | 161686.87 | 140261.49 | 128623.06 | 156196.334 | 183238.929 | 212914.231 | 402079.85 | 396328.14 | 315129.89 | 366280.714 | 407128.67 | 584186.71 | 595141.45 | 621898.46 | 1014424.285 | 2310351.25 |
-| fishing | 0 | -729670.7 | -1069622.2 | -850316.4 | -2196677.0 | -778365.3 | -554552.4 | -426636.9 | -493360.021 | -385085.0 | -363058.6 | -3971840 | -6751157 | -3867275.2 | -3074836.897 | -363959.20 | -138750.23 | -95910.73 | -191355.6 | -395303.83 | -586778.98 | -84041.516 | -123693.47989 | -90354.420 | -52479.45 | -32235.53 | -12470.21 | -11537.323 | -11350.785 | -12832.184 | -17670.34 | -23296.49 | -25556.76 | -30845.685 | -32446.57 | -22354.56 | -37638.40 | -32050.02 | -49341.831 | -64073.21 |
-| process | 0 | -233686.5 | -191284.6 | -218523.0 | -196023.4 | -158754.4 | -131199.6 | -116307.8 | 7239.148 | 163074.7 | 583315.3 | 1217107 | 1000069 | 519824.1 | 5052.653 | -10011.57 | 1724.87 | 34970.80 | 84440.8 | 75481.98 | -16910.22 | -4386.015 | -67.76885 | -8384.765 | -26008.78 | -21719.40 | -14891.79 | -4667.915 | -1527.244 | -2235.944 | 21255.69 | 1991.43 | -23484.34 | 3405.952 | -34781.91 | 10996.08 | 14850.59 | -27954.86 | 3191.899 | 137419.08 |
-| natural | 0 | -3256991.3 | -3719525.1 | -3843854.0 | -2771271.2 | -1924587.2 | -1887340.3 | -2326641.1 | -3163718.070 | -4040058.6 | -5782191.3 | -8104147 | -6181387 | -3522338.1 | -1265377.546 | -322648.46 | -262040.35 | -409005.90 | -666360.4 | -588922.31 | -272911.29 | -183299.364 | -286408.63722 | -312806.599 | -263513.97 | -232711.28 | -216189.53 | -236533.755 | -271412.357 | -313776.417 | -499894.96 | -578513.28 | -543000.31 | -579123.218 | -628873.90 | -805323.49 | -906561.35 | -976453.52 | -1354844.597 | -2659628.18 |
+| recruitment | 1899014 | 2746767.5 | 2319572.1 | 1218772.6 | 974170.0 | 1300255.5 | 1766563.4 | 2380309.2 | 2563590.857 | 3946421.6 | 6591955.4 | 3144128 | 1720908 | 524068.6 | 229790.485 | 209013.02 | 374793.77 | 568535.50 | 265439.7 | 138938.18 | 199711.04 | 292524.986 | 205737.66539 | 99982.040 | 111996.28 | 101083.98 | 135624.18 | 154295.325 | 176931.993 | 396692.743 | 286201.80 | 193078.11 | 312307.67 | 345682.393 | 534583.09 | 454417.64 | 492902.79 | 994489.89 | 2377608.528 | 5744266.63 |
+| growth | 0 | 2312898.2 | 2865683.5 | 2794474.1 | 1769573.3 | 1236480.7 | 1382504.5 | 1857527.0 | 2555481.755 | 3037351.1 | 4388187.7 | 6694207 | 4273697 | 2245674.0 | 693891.178 | 221811.56 | 204113.74 | 358989.75 | 573120.6 | 397856.60 | 167573.76 | 164067.400 | 261992.48967 | 243683.395 | 161686.87 | 140261.49 | 128623.06 | 156196.333 | 183238.927 | 212914.229 | 402079.85 | 396328.13 | 315129.89 | 366280.711 | 407128.66 | 584186.70 | 595141.45 | 621898.46 | 1014424.276 | 2310351.23 |
+| fishing | 0 | -729670.7 | -1069622.2 | -850316.4 | -2196677.0 | -778365.3 | -554552.4 | -426636.9 | -493360.021 | -385085.0 | -363058.6 | -3971840 | -6751157 | -3867275.2 | -3074836.886 | -363959.20 | -138750.23 | -95910.73 | -191355.6 | -395303.83 | -586778.97 | -84041.516 | -123693.47982 | -90354.420 | -52479.45 | -32235.53 | -12470.21 | -11537.323 | -11350.785 | -12832.184 | -17670.34 | -23296.49 | -25556.76 | -30845.685 | -32446.57 | -22354.56 | -37638.40 | -32050.02 | -49341.831 | -64073.21 |
+| process | 0 | -233686.5 | -191284.6 | -218523.0 | -196023.4 | -158754.4 | -131199.6 | -116307.8 | 7239.152 | 163074.7 | 583315.3 | 1217107 | 1000069 | 519824.1 | 5052.652 | -10011.57 | 1724.87 | 34970.80 | 84440.8 | 75481.98 | -16910.22 | -4386.014 | -67.76872 | -8384.765 | -26008.78 | -21719.40 | -14891.79 | -4667.915 | -1527.244 | -2235.944 | 21255.69 | 1991.43 | -23484.34 | 3405.952 | -34781.91 | 10996.08 | 14850.59 | -27954.86 | 3191.899 | 137419.08 |
+| natural | 0 | -3256991.3 | -3719525.1 | -3843854.0 | -2771271.2 | -1924587.2 | -1887340.3 | -2326641.1 | -3163718.057 | -4040058.5 | -5782191.2 | -8104147 | -6181387 | -3522338.1 | -1265377.543 | -322648.46 | -262040.35 | -409005.90 | -666360.4 | -588922.31 | -272911.29 | -183299.362 | -286408.63515 | -312806.597 | -263513.97 | -232711.28 | -216189.53 | -236533.753 | -271412.354 | -313776.414 | -499894.96 | -578513.27 | -543000.30 | -579123.213 | -628873.89 | -805323.49 | -906561.35 | -976453.51 | -1354844.586 | -2659628.15 |
 | maturity | 0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.000 | 0.0 | 0.0 | 0 | 0 | 0.0 | 0.000 | 0.00 | 0.00 | 0.00 | 0.0 | 0.00 | 0.00 | 0.000 | 0.00000 | 0.000 | 0.00 | 0.00 | 0.00 | 0.000 | 0.000 | 0.000 | 0.00 | 0.00 | 0.00 | 0.000 | 0.00 | 0.00 | 0.00 | 0.00 | 0.000 | 0.00 |
 
 ``` r
@@ -1107,11 +1107,11 @@ knitr::kable(factor_b$percent_aggregated)
 
 |  | 1975 | 1976 | 1977 | 1978 | 1979 | 1980 | 1981 | 1982 | 1983 | 1984 | 1985 | 1986 | 1987 | 1988 | 1989 | 1990 | 1991 | 1992 | 1993 | 1994 | 1995 | 1996 | 1997 | 1998 | 1999 | 2000 | 2001 | 2002 | 2003 | 2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| recruitment | NA | 43.508429 | 32.430220 | 16.565429 | 15.084983 | 32.20327 | 47.581890 | 55.502455 | 45.3178965 | 55.379515 | 66.938059 | 20.595554 | 12.080354 | 6.308275 | 5.4613319 | 26.254275 | 70.6736972 | 80.057654 | 22.731116 | 11.268102 | 23.193284 | 83.161100 | 38.3393669 | 16.826816 | 21.279834 | 22.07154 | 32.865632 | 35.604560 | 36.0268852 | 69.9644923 | 33.760008 | 18.5700956 | 30.341344 | 32.4672795 | 45.686558 | 32.0979973 | 30.0983237 | 55.362099 | 100.0564542 | 131.528854 |
+| recruitment | NA | 43.508429 | 32.430220 | 16.565429 | 15.084983 | 32.20327 | 47.581890 | 55.502455 | 45.3178964 | 55.379515 | 66.938059 | 20.595554 | 12.080354 | 6.308275 | 5.4613319 | 26.254275 | 70.6736971 | 80.057654 | 22.731116 | 11.268102 | 23.193284 | 83.161100 | 38.3393669 | 16.826816 | 21.279834 | 22.07154 | 32.865632 | 35.604560 | 36.0268852 | 69.9644923 | 33.760008 | 18.5700956 | 30.341344 | 32.4672795 | 45.686558 | 32.0979973 | 30.0983237 | 55.362099 | 100.0564542 | 131.528854 |
 | growth | NA | 36.635998 | 40.065469 | 37.982199 | 27.401772 | 30.62377 | 37.237372 | 43.312570 | 45.1745477 | 42.622670 | 44.559884 | 43.850284 | 30.000313 | 27.031441 | 16.4914140 | 27.861908 | 38.4890947 | 50.550717 | 49.079591 | 32.266787 | 19.461047 | 46.642257 | 48.8224952 | 41.011522 | 30.721285 | 30.62589 | 31.169059 | 36.043229 | 37.3111030 | 37.5515715 | 47.428838 | 38.1185173 | 30.615528 | 34.4019205 | 34.794044 | 41.2642940 | 36.3413646 | 34.620366 | 42.6898267 | 52.901070 |
-| fishing | NA | -11.557885 | -14.954518 | -11.557411 | -34.015456 | -19.27768 | -14.936713 | -9.948033 | -8.7213754 | -5.403837 | -3.686681 | -26.017468 | -47.391482 | -46.550843 | -73.0783296 | -45.717174 | -26.1636994 | -13.505556 | -16.386875 | -32.059753 | -68.145115 | -23.891924 | -23.0503718 | -15.206503 | -9.971349 | -7.03858 | -3.021890 | -2.662306 | -2.3112464 | -2.2632056 | -2.084372 | -2.2406373 | -2.482893 | -2.8970971 | -2.772950 | -1.5790244 | -2.2983291 | -1.784187 | -2.0764430 | -1.467111 |
-| process | NA | -3.701562 | -2.674373 | -2.970141 | -3.035414 | -3.93185 | -3.533825 | -2.711988 | 0.1279701 | 2.288401 | 5.923280 | 7.972636 | 7.020242 | 6.257183 | 0.1200842 | -1.257561 | 0.3252533 | 4.924372 | 7.231149 | 6.121706 | -1.963855 | -1.246888 | -0.0126288 | -1.411142 | -4.941794 | -4.74240 | -3.608709 | -1.077149 | -0.3109774 | -0.3943523 | 2.507295 | 0.1915341 | -2.281553 | 0.3198947 | -2.972533 | 0.7767134 | 0.9068277 | -1.556214 | 0.1343241 | 3.146542 |
-| natural | NA | -51.590305 | -52.003132 | -52.245261 | -42.913024 | -47.66601 | -50.834983 | -54.251057 | -55.9266495 | -56.693507 | -58.715303 | -53.086066 | -43.391835 | -42.398796 | -30.0736854 | -40.528104 | -49.4121350 | -57.593681 | -57.064249 | -47.762512 | -31.694338 | -52.109656 | -53.3724621 | -52.644846 | -50.068926 | -50.81217 | -52.388930 | -54.581564 | -55.2649726 | -55.3405825 | -58.966986 | -55.6409357 | -52.753616 | -54.3925742 | -53.744842 | -56.8843917 | -55.3577249 | -54.358034 | -57.0156708 | -60.898608 |
+| fishing | NA | -11.557885 | -14.954518 | -11.557411 | -34.015456 | -19.27768 | -14.936713 | -9.948033 | -8.7213754 | -5.403837 | -3.686681 | -26.017468 | -47.391482 | -46.550843 | -73.0783295 | -45.717174 | -26.1636994 | -13.505556 | -16.386875 | -32.059753 | -68.145115 | -23.891924 | -23.0503719 | -15.206503 | -9.971349 | -7.03858 | -3.021890 | -2.662306 | -2.3112465 | -2.2632057 | -2.084372 | -2.2406373 | -2.482893 | -2.8970972 | -2.772950 | -1.5790245 | -2.2983291 | -1.784187 | -2.0764430 | -1.467111 |
+| process | NA | -3.701562 | -2.674373 | -2.970141 | -3.035414 | -3.93185 | -3.533825 | -2.711988 | 0.1279702 | 2.288402 | 5.923280 | 7.972636 | 7.020243 | 6.257183 | 0.1200842 | -1.257561 | 0.3252534 | 4.924372 | 7.231149 | 6.121706 | -1.963855 | -1.246888 | -0.0126288 | -1.411142 | -4.941794 | -4.74240 | -3.608709 | -1.077149 | -0.3109774 | -0.3943523 | 2.507295 | 0.1915341 | -2.281553 | 0.3198947 | -2.972533 | 0.7767134 | 0.9068277 | -1.556214 | 0.1343241 | 3.146542 |
+| natural | NA | -51.590305 | -52.003132 | -52.245261 | -42.913024 | -47.66601 | -50.834983 | -54.251057 | -55.9266495 | -56.693507 | -58.715303 | -53.086067 | -43.391835 | -42.398796 | -30.0736854 | -40.528104 | -49.4121350 | -57.593681 | -57.064249 | -47.762512 | -31.694338 | -52.109656 | -53.3724621 | -52.644845 | -50.068926 | -50.81217 | -52.388930 | -54.581564 | -55.2649726 | -55.3405825 | -58.966986 | -55.6409357 | -52.753616 | -54.3925742 | -53.744842 | -56.8843917 | -55.3577249 | -54.358034 | -57.0156708 | -60.898608 |
 | maturity | NA | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.00000 | 0.000000 | 0.000000 | 0.0000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.0000000 | 0.000000 | 0.0000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.000000 | 0.0000000 | 0.000000 | 0.000000 | 0.00000 | 0.000000 | 0.000000 | 0.0000000 | 0.0000000 | 0.000000 | 0.0000000 | 0.000000 | 0.0000000 | 0.000000 | 0.0000000 | 0.0000000 | 0.000000 | 0.0000000 | 0.000000 |
 
 ``` r
@@ -1247,12 +1247,12 @@ knitr::kable(cond_nll1)
 
 | type         |        nll |
 |:-------------|-----------:|
-| Process_N    | -827.21629 |
-| Process_F    | -290.71075 |
-| Catch_at_age |   82.62566 |
+| Process_N    | -827.21628 |
+| Process_F    | -290.71210 |
+| Catch_at_age |   82.62591 |
 | Index_1      |   60.06802 |
 | Index_2      |   69.16649 |
-| Index_3      |   26.34142 |
+| Index_3      |   26.34141 |
 | Index_4      |   12.16784 |
 | Index_5      |   43.96092 |
 
