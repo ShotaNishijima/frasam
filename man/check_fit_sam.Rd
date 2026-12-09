@@ -24,7 +24,7 @@ check_fit_sam(
 \item{se_max}{Maximum allowed fixed-effect standard error. Set \code{Inf} to
 skip this check.}
 
-\item{sigma_range}{Allowed range for reported standard deviations.}
+\item{sigma_range}{Allowed range for estimated standard deviations.}
 
 \item{rho_range}{Allowed range for reported rho values.}
 
@@ -54,4 +54,7 @@ The \code{required} column in \code{checks} identifies diagnostics
   of the stopping message and stability after restarting, even if the
   remaining diagnostics pass. Passing diagnostics does not guarantee a
   global optimum.
+  Standard deviations fixed by the TMB map, including those set via
+  \code{varN.fix}, are kept in \code{sigma} with \code{estimated = FALSE}
+  and \code{ok = TRUE} and are skipped by the range check.
 }

@@ -79,3 +79,44 @@ test_that("check_fit_sam reports which sigma failed the range check", {
   expect_true(any(!fit_check$sigma$ok))
   expect_true(all(c("too small", "too large") %in% unique(fit_check$sigma$problem[!fit_check$sigma$ok])))
 })
+
+test_that("varN.fix standard deviations are skipped in an existing SAM fit", {
+  data("samres_example", package = "frasam")
+
+  fit_check <- check_fit_sam(samres, sigma_range = c(0.05, 5), verbose = FALSE)
+  sigma_n <- subset(fit_check$sigma, type == "sigma.logN")
+  expect_true(fit_check$checks$ok[fit_check$checks$check == "reported sigma range"])
+  expect_identical(sigma_n$estimated, c(TRUE, rep(FALSE, nrow(sigma_n) - 1)))
+  expect_true(all(sigma_n$ok))
+  expect_equal(sigma_n$value[!sigma_n$estimated], rep(0.01, nrow(sigma_n) - 1))
+})
+
+test_that("sigma diagnostics distinguish mapped parameters with the same value", {
+  fit <- diagnostic_fit()
+  fit$map <- list(logSdLogObs = factor(c(NA, 1, 2, NA)),
+                  logSdLogFsta = factor(NA))
+  fit$data <- list(keyVarObs = matrix(c(0, 1), nrow = 1),
+                   keyVarF = matrix(c(0, 0), nrow = 1))
+  fit$input$index.key <- c(3, 2, 3)
+  fit$sigma.logC <- c(0.01, 0.01)
+  fit$sigma.logFsta <- c(0.01, 0.01)
+  fit$sigma <- c(0.01, 0.2, 0.01)
+
+  fit_check <- check_fit_sam(fit, sigma_range = c(0.05, 5), verbose = FALSE)
+  index_sd <- subset(fit_check$sigma, type == "sigma")
+  catch_sd <- subset(fit_check$sigma, type == "sigma.logC")
+  f_sd <- subset(fit_check$sigma, type == "sigma.logFsta")
+  expect_identical(index_sd$estimated, c(FALSE, TRUE, FALSE))
+  expect_identical(catch_sd$estimated, c(FALSE, TRUE))
+  expect_identical(f_sd$estimated, c(FALSE, FALSE))
+  expect_true(all(index_sd$ok))
+  expect_identical(catch_sd$ok, c(TRUE, FALSE))
+  expect_false(fit_check$checks$ok[fit_check$checks$check == "reported sigma range"])
+
+  fit$input$index.key <- NULL
+  fit$sigma <- c(0.01, 0.01)
+  fit_check <- check_fit_sam(fit, sigma_range = c(0.05, 5), verbose = FALSE)
+  index_sd <- subset(fit_check$sigma, type == "sigma")
+  expect_identical(index_sd$estimated, c(TRUE, FALSE))
+  expect_identical(index_sd$ok, c(FALSE, TRUE))
+})

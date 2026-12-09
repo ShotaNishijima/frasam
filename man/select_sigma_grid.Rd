@@ -25,7 +25,7 @@ select_sigma_grid(
 
 \item{SEmax}{固定効果の標準誤差の上限。\code{check_fit_sam}の\code{se_max}に渡す。}
 
-\item{sigma_range}{報告された標準偏差の許容範囲（下限、上限の順で両端を含む）。
+\item{sigma_range}{推定した標準偏差の許容範囲（下限、上限の順で両端を含む）。
 \code{check_fit_sam}に渡す。モデル選択には\code{check_converge = TRUE}の場合に適用する。}
 
 \item{...}{\code{check_fit_sam}に渡す追加の診断引数。\code{verbose}の既定値は

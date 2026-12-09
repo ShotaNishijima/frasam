@@ -117,7 +117,7 @@ select_sigma = function(
 #' @param grid 'var'と'X'からなるdata.frame
 #' @param check_converge TRUE（既定値）の場合、\code{check_fit_sam}を通ったモデルのみ選択する。
 #' @param SEmax 固定効果の標準誤差の上限。\code{check_fit_sam}の\code{se_max}に渡す。
-#' @param sigma_range 報告された標準偏差の許容範囲（下限、上限の順で両端を含む）。
+#' @param sigma_range 推定した標準偏差の許容範囲（下限、上限の順で両端を含む）。
 #'   \code{check_fit_sam}に渡す。モデル選択には\code{check_converge = TRUE}の場合に適用する。
 #' @param ... \code{check_fit_sam}に渡す追加の診断引数。\code{verbose}の既定値は
 #'   \code{FALSE}。\code{se_max}を指定した場合は\code{SEmax}より優先する。

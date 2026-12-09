@@ -7,7 +7,7 @@
 #' @param gradient_tol Maximum allowed absolute fixed-effect gradient.
 #' @param se_max Maximum allowed fixed-effect standard error. Set \code{Inf} to
 #'   skip this check.
-#' @param sigma_range Allowed range for reported standard deviations.
+#' @param sigma_range Allowed range for estimated standard deviations.
 #' @param rho_range Allowed range for reported rho values.
 #' @param par_abs_max Maximum allowed absolute fixed-effect estimate on the
 #'   internal scale. Set \code{Inf} to skip this check.
@@ -22,6 +22,9 @@
 #'   of the stopping message and stability after restarting, even if the
 #'   remaining diagnostics pass. Passing diagnostics does not guarantee a
 #'   global optimum.
+#'   Standard deviations fixed by the TMB map, including those set via
+#'   \code{varN.fix}, are kept in \code{sigma} with \code{estimated = FALSE}
+#'   and \code{ok = TRUE} and are skipped by the range check.
 #'
 #' @return A list with \code{ok}, \code{checks}, \code{fixed}, \code{sigma},
 #'   and \code{boundary} elements.
@@ -154,37 +157,63 @@ check_fit_sam <- function(res,
     "Extremely large internal-scale estimates can indicate weak identification."
   )
 
-  sigma_names <- c("sigma", "sigma.logC", "sigma.logFsta", "sigma.logN")
+  sigma_parameters <- c(sigma = "logSdLogObs", sigma.logC = "logSdLogObs",
+                        sigma.logFsta = "logSdLogFsta", sigma.logN = "logSdLogN")
+  map <- res$obj$env$map
+  if (is.null(map)) map <- res$map
   sigma <- do.call(
     rbind,
-    lapply(sigma_names, function(nm) {
+    lapply(names(sigma_parameters), function(nm) {
       x <- res[[nm]]
-      if (is.null(x)) return(NULL)
+      if (!length(x)) return(NULL)
+      estimated <- rep(TRUE, length(x))
+      parameter_map <- map[[sigma_parameters[[nm]]]]
+      if (anyNA(parameter_map)) {
+        position <- switch(nm,
+          sigma = {
+            catch_key <- res$data$keyVarObs[1, ]
+            index_key <- res$input$index.key
+            index_position <- if (is.null(index_key)) seq_along(x) else index_key - min(index_key) + 1L
+            # Index SDs follow the catch-at-age SDs in logSdLogObs.
+            if (length(catch_key)) max(catch_key) + 1L + index_position
+          },
+          sigma.logC = res$data$keyVarObs[1, ] + 1L,
+          sigma.logFsta = res$data$keyVarF[1, ] + 1L,
+          sigma.logN = res$data$keyVarLogN[1, ] + 1L
+        )
+        if (length(position) == length(x)) {
+          estimated <- !(position %in% which(is.na(parameter_map)))
+        }
+      }
       data.frame(
         type = nm,
         index = seq_along(x),
         value = as.numeric(x),
+        estimated = estimated,
         stringsAsFactors = FALSE
       )
     })
   )
   if (is.null(sigma)) {
-    sigma <- data.frame(type = character(), index = integer(), value = numeric(), stringsAsFactors = FALSE)
+    sigma <- data.frame(type = character(), index = integer(), value = numeric(),
+                        estimated = logical(), stringsAsFactors = FALSE)
   }
-  sigma$ok <- is.finite(sigma$value) & sigma$value >= sigma_range[1] & sigma$value <= sigma_range[2]
+  sigma$ok <- !sigma$estimated |
+    (is.finite(sigma$value) & sigma$value >= sigma_range[1] & sigma$value <= sigma_range[2])
   sigma$problem <- ifelse(
     is.na(sigma$value) | !is.finite(sigma$value),
     "non-finite",
     ifelse(sigma$value < sigma_range[1], "too small", ifelse(sigma$value > sigma_range[2], "too large", ""))
   )
-  sigma_ok <- nrow(sigma) == 0 || all(sigma$ok)
+  sigma$problem[!sigma$estimated] <- ""
+  sigma_values <- sigma$value[sigma$estimated & !is.na(sigma$value)]
   checks <- add_check(
     checks,
     "reported sigma range",
-    sigma_ok,
-    if (nrow(sigma) == 0) NA else paste(signif(range(sigma$value, na.rm = TRUE), 4), collapse = " to "),
+    all(sigma$ok),
+    if (!length(sigma_values)) NA else paste(signif(range(sigma_values), 4), collapse = " to "),
     paste(sigma_range, collapse = " to "),
-    "Reported standard deviations should be finite and within the diagnostic range."
+    "Estimated standard deviations should be finite and within the diagnostic range."
   )
 
   rho_values <- if (!is.null(res$rho)) res$rho else numeric()
